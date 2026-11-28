@@ -1,60 +1,59 @@
 package com.ecommerce.product.service;
 
 import com.ecommerce.product.model.Product;
+import com.ecommerce.product.repository.ProductRepository;
+
 import org.springframework.stereotype.Service;
 
-import java.util.HashMap;
+import java.math.BigDecimal;
 import java.util.List;
-import java.util.Map;
 
 @Service
 public class ProductService {
 
-    private final Map<Long, Product> products = new HashMap<>();
+    private final ProductRepository productRepository;
 
-    private Long nextId = 1L;
-
-    public ProductService() {
-        products.put(1L, new Product(1L, "MacBook", 120000));
-        products.put(2L, new Product(2L, "iPhone", 80000));
-        products.put(3L, new Product(3L, "Keyboard", 3000));
-
-        nextId = 4L;
+    public ProductService(ProductRepository productRepository) {
+        this.productRepository = productRepository;
     }
 
     public List<Product> getAllProducts() {
-        return List.copyOf(products.values());
+        return productRepository.findAll();
     }
 
     public Product getProductById(Long id) {
-        return products.get(id);
+        return productRepository.findById(id).orElse(null);
     }
 
-    public Product createProduct(String name, double price) {
+    public Product createProduct(String name, BigDecimal price) {
 
-        Product product = new Product(nextId, name, price);
+        Product product = new Product(name, price);
 
-        products.put(nextId, product);
-
-        nextId++;
-
-        return product;
+        return productRepository.save(product);
     }
 
-    public Product updateProduct(Long id, String name, double price) {
+    public Product updateProduct(Long id, String name, BigDecimal price) {
 
-        if (!products.containsKey(id)) {
+        Product product = productRepository.findById(id).orElse(null);
+
+        if (product == null) {
             return null;
         }
 
-        Product updatedProduct = new Product(id, name, price);
+        product.setName(name);
+        product.setPrice(price);
 
-        products.put(id, updatedProduct);
-
-        return updatedProduct;
+        return productRepository.save(product);
     }
 
     public boolean deleteProduct(Long id) {
-        return products.remove(id) != null;
+
+        if (!productRepository.existsById(id)) {
+            return false;
+        }
+
+        productRepository.deleteById(id);
+
+        return true;
     }
 }

@@ -1,13 +1,14 @@
 package com.ecommerce.product.controller;
 
+import com.ecommerce.product.DTO.ProductRequest;
 import com.ecommerce.product.model.Product;
 import com.ecommerce.product.service.ProductService;
-import com.ecommerce.product.DTO.ProductRequest;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
