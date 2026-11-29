@@ -1,5 +1,6 @@
 package com.ecommerce.product.service;
 
+import com.ecommerce.product.exception.ProductNotFoundException;
 import com.ecommerce.product.model.Product;
 import com.ecommerce.product.repository.ProductRepository;
 
@@ -22,7 +23,9 @@ public class ProductService {
     }
 
     public Product getProductById(Long id) {
-        return productRepository.findById(id).orElse(null);
+
+        return productRepository.findById(id)
+                .orElseThrow(() -> new ProductNotFoundException(id));
     }
 
     public Product createProduct(String name, BigDecimal price) {
@@ -32,13 +35,13 @@ public class ProductService {
         return productRepository.save(product);
     }
 
-    public Product updateProduct(Long id, String name, BigDecimal price) {
+    public Product updateProduct(
+            Long id,
+            String name,
+            BigDecimal price) {
 
-        Product product = productRepository.findById(id).orElse(null);
-
-        if (product == null) {
-            return null;
-        }
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new ProductNotFoundException(id));
 
         product.setName(name);
         product.setPrice(price);
@@ -46,14 +49,12 @@ public class ProductService {
         return productRepository.save(product);
     }
 
-    public boolean deleteProduct(Long id) {
+    public void deleteProduct(Long id) {
 
         if (!productRepository.existsById(id)) {
-            return false;
+            throw new ProductNotFoundException(id);
         }
 
         productRepository.deleteById(id);
-
-        return true;
     }
 }
